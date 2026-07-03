@@ -1,0 +1,157 @@
+package fetch
+
+import (
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"time"
+)
+
+
+
+var testURLs = []string{
+	"https://example.com/page/0",
+	"https://example.com/page/1",
+	"https://example.com/page/2",
+	"https://example.com/page/3",
+	"https://example.com/page/4",
+	"https://example.com/page/5",
+	"https://example.com/page/6",
+	"https://example.com/page/7",
+	"https://example.com/page/8",
+	"https://example.com/page/9",
+	"https://example.com/page/10",
+	"https://example.com/page/11",
+	"https://example.com/page/12",
+	"https://example.com/page/13",
+	"https://example.com/page/14",
+	"https://example.com/page/15",
+	"https://example.com/page/16",
+	"https://example.com/page/17",
+	"https://example.com/page/18",
+	"https://example.com/page/19",
+	"https://example.com/page/20",
+	"https://example.com/page/21",
+	"https://example.com/page/22",
+	"https://example.com/page/23",
+	"https://example.com/page/24",
+	"https://example.com/page/25",
+	"https://example.com/page/26",
+	"https://example.com/page/27",
+	"https://example.com/page/28",
+	"https://example.com/page/29",
+	"https://example.com/page/30",
+	"https://example.com/page/31",
+	"https://example.com/page/32",
+	"https://example.com/page/33",
+	"https://example.com/page/34",
+	"https://example.com/page/35",
+	"https://example.com/page/36",
+	"https://example.com/page/37",
+	"https://example.com/page/38",
+	"https://example.com/page/39",
+	"https://example.com/page/40",
+	"https://example.com/page/41",
+	"https://example.com/page/42",
+	"https://example.com/page/43",
+	"https://example.com/page/44",
+	"https://example.com/page/45",
+	"https://example.com/page/46",
+	"https://example.com/page/47",
+	"https://example.com/page/48",
+	"https://example.com/page/49",
+	"https://example.com/page/50",
+	"https://example.com/page/51",
+	"https://example.com/page/52",
+	"https://example.com/page/53",
+	"https://example.com/page/54",
+	"https://example.com/page/55",
+	"https://example.com/page/56",
+	"https://example.com/page/57",
+	"https://example.com/page/58",
+	"https://example.com/page/59",
+	"https://example.com/page/60",
+	"https://example.com/page/61",
+	"https://example.com/page/62",
+	"https://example.com/page/63",
+	"https://example.com/page/64",
+	"https://example.com/page/65",
+	"https://example.com/page/66",
+	"https://example.com/page/67",
+	"https://example.com/page/68",
+	"https://example.com/page/69",
+	"https://example.com/page/70",
+	"https://example.com/page/71",
+	"https://example.com/page/72",
+	"https://example.com/page/73",
+	"https://example.com/page/74",
+	"https://example.com/page/75",
+	"https://example.com/page/76",
+	"https://example.com/page/77",
+	"https://example.com/page/78",
+	"https://example.com/page/79",
+	"https://example.com/page/80",
+	"https://example.com/page/81",
+	"https://example.com/page/82",
+	"https://example.com/page/83",
+	"https://example.com/page/84",
+	"https://example.com/page/85",
+	"https://example.com/page/86",
+	"https://example.com/page/87",
+	"https://example.com/page/88",
+	"https://example.com/page/89",
+	"https://example.com/page/90",
+	"https://example.com/page/91",
+	"https://example.com/page/92",
+	"https://example.com/page/93",
+	"https://example.com/page/94",
+	"https://example.com/page/95",
+	"https://example.com/page/96",
+	"https://example.com/page/97",
+	"https://example.com/page/98",
+	"https://example.com/page/99",
+}
+// get url return string
+func Get(url string) string {
+		resp, err := http.Get(url)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "fecth %v : ", err)
+			os.Exit(1)
+		}
+		b, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Reading buffer %s : %v", b, err)
+			os.Exit(1)
+		}
+		return string(b)
+}
+
+func GetAll(testUrl []string) {
+	start := time.Now()
+	ch := make(chan string)
+	for _, url := range testUrl {
+		go fetch(url, ch)
+	}
+	for range testUrl {
+		fmt.Println(<-ch)
+		fmt.Printf("%.2fs elaped \n", time.Since(start).Seconds())
+	}
+}
+
+func fetch(url string, ch chan<- string) {
+	start := time.Now()
+	resp, err := http.Get(url)
+	if err != nil {
+		ch <- fmt.Sprintf("%s", err)
+		return
+	}
+	nbytes, err := io.Copy(io.Discard, resp.Body)
+	resp.Body.Close()
+	if err != nil {
+		ch <- fmt.Sprintf("Error reading %s %v", nbytes, err)
+	}
+	secs := time.Since(start).Seconds()
+	ch <- fmt.Sprintf("%.2fs %7d %s", secs, nbytes, url)
+}

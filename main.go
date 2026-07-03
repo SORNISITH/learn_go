@@ -1,8 +1,25 @@
 package main
 
 import (
-"learn/find_dub"
+	"fmt"
 )
-func main () {
-   find_dub.FindDupplicate()
+
+func main() {
+
+	x := 10
+
+	fmt.Println(x)
+	fmt.Println(&x)
+
+	x = 20
+
+	y := &x
+	fmt.Println(x)
+	fmt.Println(&x)
+
+	*y = 100
+
+	fmt.Println(x)
+	fmt.Println(*y)
+
 }
